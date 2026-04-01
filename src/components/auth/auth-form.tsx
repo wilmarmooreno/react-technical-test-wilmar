@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { useLogin } from '@/services/auth.service'
+import useAuthStore from '@/store/auth.store'
 
 const loginSchema = z.object({
   username: z.string().min(1, 'El usuario es obligatorio'),
@@ -26,13 +27,15 @@ type LoginFormValues = z.infer<typeof loginSchema>
 
 const AuthForm = () => {
   const navigate = useNavigate()
+  const { login } = useAuthStore()
   const loginMutation = useLogin()
 
   const handleLogin = (data: LoginFormValues) => {
     loginMutation.mutate(
       { username: data.username, password: data.password },
       {
-        onSuccess: () => {
+        onSuccess: (response) => {
+          login(response.accessToken, null)
           toast.success('Sesión iniciada correctamente')
           void navigate('/dashboard')
         },
